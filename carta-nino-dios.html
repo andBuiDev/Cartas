@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta y Dibujo para el Niño Dios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .festive-border {
+            border: 3px solid;
+            border-image: linear-gradient(45deg, #dc2626, #16a34a, #dc2626, #fbbf24) 1;
+        }
+        .canvas-container {
+            touch-action: none;
+        }
+        .color-btn {
+            transition: all 0.2s ease;
+        }
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        .color-btn.active {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-red-50 via-green-50 to-red-50 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- Encabezado Festivo -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-red-600 mb-4">
+                🎄 Carta y Dibujo para el Niño Dios 🎅
+            </h1>
+            <p class="text-lg text-green-700 font-medium">
+                Expresa tus deseos y sueños esta Navidad
+            </p>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="bg-white rounded-3xl shadow-2xl p-6 md:p-8 festive-border">
+            <!-- Canvas de Dibujo -->
+            <section class="mb-8">
+                <h2 class="text-2xl font-semibold text-green-800 mb-4 text-center">
+                    🎨 Mi Dibujo para el Niño Dios
+                </h2>
+                
+                <!-- Controles de Dibujo -->
+                <div class="mb-4 space-y-4">
+                    <!-- Colores -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <span class="text-sm font-medium text-gray-700 self-center mr-2">Color:</span>
+                        <button class="color-btn w-8 h-8 rounded-full bg-red-500 border-2 border-gray-300 active" data-color="#ef4444" title="Rojo"></button>
+                        <button class="color-btn w-8 h-8 rounded-full bg-green-600 border-2 border-gray-300" data-color="#16a34a" title="Verde"></button>
+                        <button class="color-btn w-8 h-8 rounded-full bg-blue-500 border-2 border-gray-300" data-color="#3b82f6" title="Azul"></button>
+                        <button class="color-btn w-8 h-8 rounded-full bg-black border-2 border-gray-300" data-color="#000000" title="Negro"></button>
+                        <button class="color-btn w-8 h-8 rounded-full bg-yellow-400 border-2 border-gray-300" data-color="#fbbf24" title="Amarillo"></button>
+                        <button class="color-btn w-8 h-8 rounded-full bg-white border-2 border-gray-400" data-color="#ffffff" title="Blanco"></button>
+                    </div>
+                    
+                    <!-- Grosor del Pincel -->
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <span class="text-sm font-medium text-gray-700 self-center mr-2">Grosor:</span>
+                        <button class="brush-size px-4 py-2 bg-red-100 text-red-700 rounded-lg border-2 border-red-300 hover:bg-red-200 transition-colors active" data-size="2" title="Pequeño">Pequeño</button>
+                        <button class="brush-size px-4 py-2 bg-green-100 text-green-700 rounded-lg border-2 border-green-300 hover:bg-green-200 transition-colors" data-size="5" title="Mediano">Mediano</button>
+                        <button class="brush-size px-4 py-2 bg-blue-100 text-blue-700 rounded-lg border-2 border-blue-300 hover:bg-blue-200 transition-colors" data-size="10" title="Grande">Grande</button>
+                    </div>
+                    
+                    <!-- Botón Borrar -->
+                    <div class="text-center">
+                        <button id="clearCanvas" class="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors">
+                            🗑️ Borrar Todo
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Canvas -->
+                <div class="canvas-container border-4 border-red-200 rounded-2xl overflow-hidden">
+                    <canvas id="drawingCanvas" class="w-full h-64 md:h-80 bg-white cursor-crosshair"></canvas>
+                </div>
+            </section>
+
+            <!-- Área de Carta -->
+            <section class="mb-8">
+                <h2 class="text-2xl font-semibold text-red-800 mb-4 text-center">
+                    📝 Mi Carta para el Niño Dios
+                </h2>
+                <textarea 
+                    id="cartaTexto" 
+                    class="w-full h-48 p-4 border-4 border-green-200 rounded-2xl resize-none focus:outline-none focus:border-green-400 text-gray-700 placeholder-gray-400"
+                    placeholder="Querido Niño Dios, este año fui muy bueno/a y me gustaría pedir..."
+                ></textarea>
+            </section>
+
+            <!-- Botón Guardar -->
+            <section class="text-center">
+                <button id="guardarBtn" class="px-8 py-4 bg-gradient-to-r from-red-500 to-green-500 text-white font-bold text-lg rounded-2xl hover:from-red-600 hover:to-green-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    🎁 ¡Guardar Carta y Dibujo!
+                </button>
+            </section>
+
+            <!-- Mensaje de Estado -->
+            <div id="mensajeEstado" class="mt-4 p-4 rounded-lg text-center hidden"></div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="text-center mt-8 text-gray-600">
+            <p class="text-sm">
+                Usuario ID: <span id="userIdDisplay" class="font-mono bg-gray-100 px-2 py-1 rounded">Cargando...</span>
+            </p>
+            <p class="text-xs mt-2 text-gray-500">
+                Hecho con ❤️ para el Niño Dios
+            </p>
+        </footer>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Importaciones de Firebase
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+        import { signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+        // Configuración de Firebase (reemplazar con tu configuración real)
+        const firebaseConfig = {
+            apiKey: "demo-api-key",
+            authDomain: "demo-project.firebaseapp.com",
+            projectId: "demo-project",
+            storageBucket: "demo-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Variables globales
+        let userId = 'demo-user';
+        let isDrawing = false;
+        let currentColor = '#ef4444';
+        let currentSize = 2;
+
+        // Elementos del DOM
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        const cartaTexto = document.getElementById('cartaTexto');
+        const guardarBtn = document.getElementById('guardarBtn');
+        const clearCanvasBtn = document.getElementById('clearCanvas');
+        const mensajeEstado = document.getElementById('mensajeEstado');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+
+        // Configurar canvas
+        function setupCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = currentSize;
+        }
+
+        // Funciones de dibujo
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Eventos del canvas
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Eventos táctiles
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        // Controles de color
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentColor = btn.dataset.color;
+                ctx.strokeStyle = currentColor;
+            });
+        });
+
+        // Controles de grosor
+        document.querySelectorAll('.brush-size').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.brush-size').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSize = parseInt(btn.dataset.size);
+                ctx.lineWidth = currentSize;
+            });
+        });
+
+        // Botón borrar canvas
+        clearCanvasBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            mostrarMensaje('Canvas borrado', 'success');
+        });
+
+        // Función para mostrar mensajes
+        function mostrarMensaje(texto, tipo = 'info') {
+            mensajeEstado.textContent = texto;
+            mensajeEstado.className = `mt-4 p-4 rounded-lg text-center ${
+                tipo === 'success' ? 'bg-green-100 text-green-700' :
+                tipo === 'error' ? 'bg-red-100 text-red-700' :
+                'bg-blue-100 text-blue-700'
+            }`;
+            mensajeEstado.classList.remove('hidden');
+            
+            setTimeout(() => {
+                mensajeEstado.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Función para guardar datos
+        async function guardarDatos() {
+            try {
+                const dibujoDataURL = canvas.toDataURL('image/png');
+                const texto = cartaTexto.value;
+                
+                const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
+                
+                await setDoc(docRef, {
+                    textoCarta: texto,
+                    dibujoDataURL: dibujoDataURL,
+                    timestamp: serverTimestamp()
+                });
+                
+                mostrarMensaje('¡Carta y dibujo guardados con éxito!', 'success');
+            } catch (error) {
+                console.error('Error al guardar:', error);
+                mostrarMensaje('Error al guardar. Por favor intenta nuevamente.', 'error');
+            }
+        }
+
+        // Función para cargar datos
+        async function cargarDatos() {
+            try {
+                const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    // Cargar texto
+                    if (data.textoCarta) {
+                        cartaTexto.value = data.textoCarta;
+                    }
+                    
+                    // Cargar dibujo
+                    if (data.dibujoDataURL) {
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx.drawImage(img, 0, 0);
+                        };
+                        img.src = data.dibujoDataURL;
+                    }
+                    
+                    mostrarMensaje('Datos cargados correctamente', 'success');
+                }
+            } catch (error) {
+                console.error('Error al cargar:', error);
+                // No mostrar error al cargar, es normal si no hay datos previos
+            }
+        }
+
+        // Función de autenticación
+        async function autenticar() {
+            try {
+                // Usar token inicial si está disponible
+                if (typeof __initial_auth_token !== 'undefined') {
+                    await signInWithCustomToken(__initial_auth_token);
+                    userId = 'authenticated-user';
+                } else {
+                    // Usuario demo para desarrollo
+                    userId = 'demo-user-' + Math.random().toString(36).substr(2, 9);
+                }
+                
+                userIdDisplay.textContent = userId;
+                
+                // Cargar datos después de autenticar
+                await cargarDatos();
+            } catch (error) {
+                console.error('Error de autenticación:', error);
+                userId = 'demo-user';
+                userIdDisplay.textContent = userId;
+                await cargarDatos();
+            }
+        }
+
+        // Event listeners
+        guardarBtn.addEventListener('click', guardarDatos);
+
+        // Inicialización
+        window.addEventListener('load', () => {
+            setupCanvas();
+            autenticar();
+        });
+
+        // Redimensionar canvas cuando cambia el tamaño de la ventana
+        window.addEventListener('resize', () => {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            setupCanvas();
+            ctx.putImageData(imageData, 0, 0);
+        });
+    </script>
+</body>
+</html>
