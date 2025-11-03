@@ -121,9 +121,9 @@
     <!-- Firebase SDK -->
     <script type="module">
         // Importaciones de Firebase
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
-        import { getFirestore, collection, doc, setDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
-        import { signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+        import { getAuth, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 
         // Configuración de Firebase (reemplazar con tu configuración real)
         const firebaseConfig = {
@@ -136,8 +136,14 @@
         };
 
         // Inicializar Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        let app, db, auth;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+        } catch (error) {
+            console.log("Firebase initialization error (expected in demo mode):", error.message);
+        }
 
         // Variables globales
         let userId = 'demo-user';
@@ -245,19 +251,26 @@
             }, 3000);
         }
 
-        // Función para guardar datos
+        // Función para guardar datos (versión simplificada para demo)
         async function guardarDatos() {
             try {
                 const dibujoDataURL = canvas.toDataURL('image/png');
                 const texto = cartaTexto.value;
                 
-                const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
-                
-                await setDoc(docRef, {
+                // Guardar en localStorage para demo
+                const datos = {
                     textoCarta: texto,
                     dibujoDataURL: dibujoDataURL,
-                    timestamp: serverTimestamp()
-                });
+                    timestamp: new Date().toISOString()
+                };
+                
+                localStorage.setItem('carta-nino-dios', JSON.stringify(datos));
+                
+                // Intentar guardar en Firestore si está disponible
+                if (db) {
+                    const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
+                    await setDoc(docRef, datos);
+                }
                 
                 mostrarMensaje('¡Carta y dibujo guardados con éxito!', 'success');
             } catch (error) {
@@ -266,14 +279,14 @@
             }
         }
 
-        // Función para cargar datos
+        // Función para cargar datos (versión simplificada para demo)
         async function cargarDatos() {
             try {
-                const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
-                const docSnap = await getDoc(docRef);
+                // Intentar cargar desde localStorage primero
+                const datosGuardados = localStorage.getItem('carta-nino-dios');
                 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
+                if (datosGuardados) {
+                    const data = JSON.parse(datosGuardados);
                     
                     // Cargar texto
                     if (data.textoCarta) {
@@ -291,6 +304,30 @@
                     
                     mostrarMensaje('Datos cargados correctamente', 'success');
                 }
+                
+                // Intentar cargar desde Firestore si está disponible
+                if (db) {
+                    const docRef = doc(db, 'artifacts', 'carta-nino-dios', 'users', userId, 'cartas_nino_dios', 'actual');
+                    const docSnap = await getDoc(docRef);
+                    
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        
+                        // Cargar texto
+                        if (data.textoCarta) {
+                            cartaTexto.value = data.textoCarta;
+                        }
+                        
+                        // Cargar dibujo
+                        if (data.dibujoDataURL) {
+                            const img = new Image();
+                            img.onload = () => {
+                                ctx.drawImage(img, 0, 0);
+                            };
+                            img.src = data.dibujoDataURL;
+                        }
+                    }
+                }
             } catch (error) {
                 console.error('Error al cargar:', error);
                 // No mostrar error al cargar, es normal si no hay datos previos
@@ -301,8 +338,8 @@
         async function autenticar() {
             try {
                 // Usar token inicial si está disponible
-                if (typeof __initial_auth_token !== 'undefined') {
-                    await signInWithCustomToken(__initial_auth_token);
+                if (typeof __initial_auth_token !== 'undefined' && auth) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
                     userId = 'authenticated-user';
                 } else {
                     // Usuario demo para desarrollo
@@ -325,7 +362,7 @@
         guardarBtn.addEventListener('click', guardarDatos);
 
         // Inicialización
-        window.addEventListener('load', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             setupCanvas();
             autenticar();
         });
